@@ -12,40 +12,74 @@ struct WeatherView: View {
     @StateObject var VM: WeatherViewModel = WeatherViewModel()
     
     var body: some View {
-        NavigationStack{
-            VStack{
+        NavigationStack {
+            VStack(spacing: 20) {
+                
+                Text("Weather App")
+                    .font(.largeTitle)
+                    .bold()
                 
                 TextField("Enter City Name", text: $VM.searchText)
                     .textFieldStyle(.roundedBorder)
-                    .padding()
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
+                    .padding(.horizontal)
                 
-                Button("Get Weather"){
+                Button {
                     Task {
                         await VM.searchWeather()
                     }
+                } label: {
+                    Text("Get Weather")
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .foregroundStyle(.white)
+                        .background(.blue)
+                        .cornerRadius(10)
+                }
+                .padding(.horizontal)
+                .disabled(VM.isLoading)
+                
+                if VM.isLoading {
+                    ProgressView("Loading Weather...")
                 }
                 
-                if(VM.isLoading){
-                    ProgressView()
-                }
-                
-                if(!VM.errorMessage.isEmpty){
+                if !VM.errorMessage.isEmpty {
                     Text(VM.errorMessage)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                        .padding()
                 }
                 
-                if !VM.cityName.isEmpty{
-                    VStack{
+                if !VM.cityName.isEmpty && VM.errorMessage.isEmpty {
+                    
+                    VStack(spacing: 12) {
+                        
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 60))
+                            .foregroundStyle(.blue)
+                        
                         Text(VM.cityName)
+                            .font(.title)
+                            .bold()
+                        
                         Text(VM.temperatureText)
+                            .font(.title2)
+                        
+                        Text(VM.humidityText)
+                        
+                        Text(VM.windText)
+                        
+                        Text(VM.conditionText)
                     }
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.gray.opacity(0.15))
+                    .cornerRadius(15)
+                    .padding(.horizontal)
                 }
                 
                 Spacer()
             }
-            .padding()
-            .navigationTitle("Weather")
+            .padding(.top)
         }
     }
 }

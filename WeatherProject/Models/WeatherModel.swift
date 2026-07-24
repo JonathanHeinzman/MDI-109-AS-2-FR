@@ -30,12 +30,21 @@ struct GeocodingResponse: Codable {
 // MARK: Weather -> (Latitude/Longitude) -> Current Weather
 
 struct ForecastResponse: Codable {
-    let current_weather: CurrentWeather
+    let current: CurrentWeather
 }
 
 struct CurrentWeather: Codable {
     let temperature: Double
+    let humidity: Int
     let windspeed: Double
     let weathercode: Int
     let time: String
+    
+    enum CodingKeys: String, CodingKey {
+        case temperature = "temperature_2m"
+        case humidity = "relative_humidity_2m"
+        case windspeed = "wind_speed_10m"
+        case weathercode = "weather_code"
+        case time
+    }
 }
