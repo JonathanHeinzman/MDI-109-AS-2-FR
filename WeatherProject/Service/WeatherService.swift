@@ -20,7 +20,7 @@ enum NetworkError: Error {
 
 class WeatherService {
     
-    func fetchCuqrrentWeather(forCity City: String) async throws -> (cityName: String, weather: CurrentWeather) {
+    func fetchCurrentWeather(forCity City: String) async throws -> (cityName: String, weather: CurrentWeather) {
         
         let weatherModel: WeatherModel = try await fetchCoordinates(forCity: City)
         let currentWeather: CurrentWeather = try await fetchWeather(latitude: weatherModel.latitude, longitude: weatherModel.longitude)
@@ -31,9 +31,9 @@ class WeatherService {
 
     // MARK: - Step 1: City -> Coordinates
     // ASYNC = FOR ALL THE FUNCTIONS THAT NEED A LILBIT OF TIME TO BE COMPLETED
-    // THROWS - FOR ANY FUNCTION THAT CAN RETURN OR EXECURE ERRORS
+    // THROWS - FOR ANY FUNCTION THAT CAN RETURN OR EXECUTE ERRORS
 
-    private func fetchCoordinates(forCity: String) async throws -> WeatherModel{
+    private func fetchCoordinates(forCity city: String) async throws -> WeatherModel{
         
         // Base URL
         var urlComponents: URLComponents? = URLComponents(string: "https://geocoding-api.open-meteo.com/v1/search")
@@ -45,7 +45,7 @@ class WeatherService {
         
         // URLCOMPONENTS ITS USED TO SAFELY BUILD URLS
         urlComponents?.queryItems = [
-            URLQueryItem(name: "name", value: ""),
+            URLQueryItem(name: "name", value: city),
             URLQueryItem(name: "count", value: "1"),
             URLQueryItem(name: "language", value: "en"),
             URLQueryItem(name: "format", value: "json")
@@ -103,6 +103,7 @@ class WeatherService {
         let data:Data = try await performAPICall(url: url!)
         
         let decoder:JSONDecoder = JSONDecoder()
+        
         
         let response: ForecastResponse = try decoder.decode(ForecastResponse.self, from: data)
         
